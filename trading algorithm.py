@@ -39,3 +39,10 @@ Main trading algorithm class that implements technical indicators
         self.macd_signal = macd_signal
         self.use_volume = use_volume
         self.momentum_period = momentum_period
+
+    def calculate_sma(self, prices: pd.Series, period: int) -> pd.Series:
+        #Calculate simple moving average
+
+        sma = prices.rolling(window=period, min_periods=1).mean()
+
+        return sma
