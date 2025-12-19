@@ -1,0 +1,41 @@
+"""
+Trading Algorithm Module
+
+This module implements the core trading logic using technical indicators:
+- SMA (Simple Moving Average)
+- RSI (Relative Strength Index)
+- MACD (Moving Average Convergence Divergence)
+
+
+"""
+import pandas as pd
+import numpy as np
+from typing import Tuple, Dict
+
+class TradingAlgorithm:
+    """
+Main trading algorithm class that implements technical indicators
+    and generates trading signals.
+    """
+    def __init__(self,
+             sma_short: int = 10,
+             sma_long: int = 30,
+             rsi_period: int = 14,
+             rsi_oversold: float = 35.0,
+             rsi_overbought: float = 65.0,
+             macd_fast: int = 12,
+             macd_slow: int = 26,
+             macd_signal: int = 9,
+             use_volume: bool = True,
+             momentum_period: int = 10):
+
+        self.sma_short = sma_short
+        self.sma_long = sma_long
+        self.rsi_period = rsi_period
+        self.rsi_oversold = rsi_oversold
+        self.rsi_overbought = rsi_overbought
+        self.macd_fast = macd_fast
+        self.macd_slow = macd_slow
+        self.macd_signal = macd_signal
+        self.use_volume = use_volume
+        self.momentum_period = momentum_period
