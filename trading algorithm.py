@@ -46,3 +46,21 @@ Main trading algorithm class that implements technical indicators
         sma = prices.rolling(window=period, min_periods=1).mean()
 
         return sma
+
+    def calculate_rsi(self, prices: pd.Series) -> pd.Series:
+        #Calculate relative strength index
+
+        delta = prices.diff()
+
+        gain = (delta.where(delta > 0, 0)).rolling(
+            window=self.rsi_period, min_periods=1).mean()
+
+        loss = (-delta.where(delta < 0, 0)).rolling(
+            window=self.rsi_period, min_periods=1).mean()
+
+        rs = gain / loss.replace(0, np.inf)
+        rsi = 100 - (100 / (1 + rs))
+
+        final_rsi = rsi.fillna(50)
+
+        return final_rsi
