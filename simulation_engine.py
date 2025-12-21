@@ -121,6 +121,7 @@ real_time: If True, simulate with delays; if False, run quickly (如果为True�
 Print final performance summary.
 
         """
+
         print("\n" + "="*60)
         print("SIMULATION COMPLETE ")
         print("="*60)
@@ -140,3 +141,9 @@ Print final performance summary.
         print(f"  Total Profit from Trades: ${performance['total_profit']:,.2f}")
         print(f"  Current Position : {performance['current_position']:.2f} oz")
         print("\n" + "="*60)
+
+    def save_results(self, output_path: str = "trading_simulation_results.png"):
+        """
+        Save the final visualization.
+        """
+        self.visualizer.save_final_plot(output_path)
