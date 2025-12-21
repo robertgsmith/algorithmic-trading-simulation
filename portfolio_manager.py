@@ -153,7 +153,6 @@ class PortfolioManager:
 
         self.trades.append(trade_record)
 
-
     def get_portfolio_value(self, current_price: float) -> float:
         """
         Calculate current portfolio value.
@@ -177,4 +176,3 @@ class PortfolioManager:
         """
         current_value = self.get_portfolio_value(current_price)
         self.portfolio_history.append(current_value)
-
