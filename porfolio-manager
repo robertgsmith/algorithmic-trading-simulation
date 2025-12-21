@@ -19,12 +19,15 @@ class PortfolioManager:
         Args:
             initial_capital: Starting capital in USD
             position_size: Fraction of portfolio to use per trade
-                         - Increased from 10% to 20% for more aggressive trading
         """
         self.initial_capital = initial_capital
         self.cash = initial_capital
         self.position_size = position_size
         self.silver_position = 0.0  # Amount of silver owned
+        self.position_cost = 0.0  # Cost basis of current position
+
+        # Track all trades
+        self.trades: List[Dict] = []
 
         # Track portfolio value over time
         self.portfolio_history: List[float] = [initial_capital]
@@ -66,9 +69,40 @@ class PortfolioManager:
         Trade description string
         """
         if signal == 1 and self.silver_position == 0:
-            action = "Buy"
+            action = self._execute_buy(price, timestamp)
         elif signal == -1 and self.silver_position > 0:
             action = "Sell"
         else:
             action = "Hold"
-            return action
+        return action
+
+    def _execute_buy(self, price: float, timestamp: str) -> str:
+        """
+        Execute a buy order.
+
+        Args:
+        price: Current silver price
+        timestamp: Trade timestamp
+
+        Returns:
+        Trade description
+        """
+        trade_amount = self.cash * self.position_size
+        shares = trade_amount / price
+
+        self.silver_position = shares
+        self.position_cost = price
+        self.cash = self.cash - trade_amount
+
+        trade_record = {
+            'timestamp': timestamp,
+            'action': 'BUY',
+            'price': price,
+            'shares': shares,
+            'amount': trade_amount,
+            'portfolio_value': self.get_portfolio_value(price)
+        }
+        self.trades.append(trade_record)
+
+        trade_message = f"BUY: {shares:.2f} oz @ ${price:.2f}"
+        return trade_message
