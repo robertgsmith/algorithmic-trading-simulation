@@ -194,23 +194,18 @@ Main trading algorithm class that implements technical indicators
 
     def generate_combined_signal(self, prices: pd.Series, index: int) -> int:
         """
-Combine signals from all three indicators with weighted voting.
+    Combine signals from all three indicators with weighted voting.
 
+    Each indicator votes: +1 (buy), -1 (sell), or 0 (neutral).
 
-IMPROVED: Added weighted voting and momentum confirmation
+    SMA has 2x weight due to trend-following reliability.
 
+    Args:
+    prices: Price series
+    index: Current index position
 
-Each indicator votes: +1 (buy), -1 (sell), or 0 (neutral).
-
-SMA has 2x weight due to trend-following reliability.
-
-
-Args:
-prices: Price series
-index: Current index position
-
-Returns:
-1 for buy, -1 for sell, 0 for hold 
+    Returns:
+    1 for buy, -1 for sell, 0 for hold
         """
         sma_signal = self.get_sma_signal(prices, index)
         rsi_signal = self.get_rsi_signal(prices, index)
@@ -245,4 +240,39 @@ Returns:
 
         return 0
 
+    def get_all_indicators(self, prices: pd.Series, index: int) -> Dict:
+        """
+    Calculate all indicator values at current index.
 
+    Returns:
+    Dictionary with all indicator values (包含所有指标值的字典)
+        """
+        indicators = {}
+
+        if index >= self.sma_short:
+            sma_short_series = self.calculate_sma(prices[:index+1], self.sma_short)
+            indicators['sma_short'] = sma_short_series.iloc[-1]
+        else:
+            indicators['sma_short'] = None
+
+        if index >= self.sma_long:
+            sma_long_series = self.calculate_sma(prices[:index+1], self.sma_long)
+            indicators['sma_long'] = sma_long_series.iloc[-1]
+        else:
+            indicators['sma_long'] = None
+
+        if index >= self.rsi_period:
+            rsi_series = self.calculate_rsi(prices[:index+1])
+            indicators['rsi'] = rsi_series.iloc[-1]
+        else:
+            indicators['rsi'] = None
+
+        if index >= self.macd_slow:
+            macd_line, signal_line = self.calculate_macd(prices[:index+1])
+            indicators['macd'] = macd_line.iloc[-1]
+            indicators['macd_signal'] = signal_line.iloc[-1]
+        else:
+            indicators['macd'] = None
+            indicators['macd_signal'] = None
+
+        return indicators
