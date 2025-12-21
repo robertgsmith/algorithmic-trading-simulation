@@ -50,3 +50,8 @@ class DataLoader:
             raise ValueError("Data not loaded. Call load_data() first.")
         return self.data['Close/Last']
     
+    def get_date_series(self) -> pd.Series:
+        """Returns the date series."""
+        if self.data is None:
+            raise ValueError("Data not loaded. Call load_data() first.")
+        return self.data['Date']
