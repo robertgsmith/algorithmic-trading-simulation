@@ -3,7 +3,7 @@ Portfolio Manager Module
 This module manages the trading portfolio, tracks positions, and calculates performance metrics.
 """
 
-from typing import List, Dict
+from typing import List, Dict, final
 import numpy as np
 
 
@@ -235,21 +235,37 @@ class PortfolioManager:
         Dictionary with performance metrics
         """
         total_trades = len(self.trades)
-        buy_trades = sum(1 for t in self.trades if t['action'] == 'BUY')
-        sell_trades = sum(1 for t in self.trades if t['action'] == 'SELL')
+        buy_trades = 0
+        sell_trades = 0
+        winning_trades = 0
+        total_profit = 0
 
-        # Calculate win rate
-        winning_trades = sum(1 for t in self.trades
-                             if t['action'] == 'SELL' and t.get('profit', 0) > 0)
-        win_rate = (winning_trades / sell_trades * 100) if sell_trades > 0 else 0
+        for trade in self.trades:
+            action = trade.get("action")
+            profit = trade.get("profit", 0)
 
-        # Calculate total profit
-        total_profit = sum(t.get('profit', 0) for t in self.trades
-                           if t['action'] == 'SELL')
+            if action == "BUY":
+                buy_trades += 1
+            elif action == "SELL":
+                sell_trades += 1
+                total_profit += profit
+                if profit > 0:
+                    winning_trades += 1
+
+        if sell_trades:
+            win_rate = (winning_trades / sell_trades) * 100
+        else:
+            win_rate = 0.0
+
+        portfolio_has_history = self.portfolio_history
+        if portfolio_has_history:
+            final_value = self.portfolio_history[-1]
+        else:
+            final_value = 0.0
 
         return_message = {
             'initial_capital': self.initial_capital,
-            'final_value': self.portfolio_history[-1] if self.portfolio_history else 0,
+            'final_value': final_value,
             'total_return': self.calculate_returns(),
             'sharpe_ratio': self.calculate_sharpe_ratio(),
             'total_trades': total_trades,
