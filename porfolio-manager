@@ -1,0 +1,39 @@
+"""
+Portfolio Manager Module
+This module manages the trading portfolio, tracks positions, and calculates performance metrics.
+"""
+
+from typing import List, Dict
+import numpy as np
+
+
+class PortfolioManager:
+    """
+    Manages trading portfolio including positions, cash, and performance metrics.
+    """
+
+    def __init__(self, initial_capital: float = 100000.0, position_size: float = 0.20):
+        """
+        Initialize portfolio manager.
+
+        Args:
+            initial_capital: Starting capital in USD
+            position_size: Fraction of portfolio to use per trade
+                         - Increased from 10% to 20% for more aggressive trading
+        """
+        self.cash = initial_capital
+        self.silver_position = 0.0  # Amount of silver owned
+
+    def get_portfolio_value(self, current_price: float) -> float:
+        """
+        Calculate current portfolio value.
+
+        Args:
+        current_price: Current silver price
+
+        Returns:
+        Total portfolio value
+        """
+        silver_position_value = self.silver_position * current_price
+        portfolio_value = self.cash + silver_position_value
+        return portfolio_value
