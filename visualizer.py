@@ -73,3 +73,34 @@ class TradingVisualizer:
         self.axes[3].grid(True, alpha=0.3)
 
         plt.tight_layout()
+
+    def update_data(self, date, price: float, indicators: Dict,
+                    signal: int, portfolio_value: float):
+        """
+        Update visualization data with new values.
+
+        Args:
+        date: Current date
+        price: Current silver price
+        indicators: Dictionary of indicator values
+        signal: Trading signal (1=buy, -1=sell, 0=hold)
+        portfolio_value: Current portfolio value
+        """
+        self.dates.append(date)
+        self.prices.append(price)
+        self.portfolio_values.append(portfolio_value)
+
+        # Update indicator values
+        self.sma_short_values.append(indicators.get('sma_short'))
+        self.sma_long_values.append(indicators.get('sma_long'))
+        self.rsi_values.append(indicators.get('rsi'))
+        self.macd_values.append(indicators.get('macd'))
+        self.macd_signal_values.append(indicators.get('macd_signal'))
+
+        # Record trade markers 
+        if signal == 1:  # Buy
+            self.buy_dates.append(date)
+            self.buy_prices.append(price)
+        elif signal == -1:  # Sell
+            self.sell_dates.append(date)
+            self.sell_prices.append(price)
