@@ -142,4 +142,55 @@ class TradingVisualizer:
         self.axes[0].legend(loc='upper left', fontsize=8)
         self.axes[0].tick_params(axis='x', rotation=45)
 
-        
+        # Plot RSI
+        if any(v is not None for v in self.rsi_values):
+            self.axes[1].plot(self.dates, self.rsi_values,
+                              label='RSI', color='purple', linewidth=1.5)
+
+        self.axes[1].set_ylabel('RSI', fontsize=10)
+        self.axes[1].set_ylim(0, 100)
+        self.axes[1].axhline(y=70, color='r', linestyle='--', alpha=0.5)
+        self.axes[1].axhline(y=30, color='g', linestyle='--', alpha=0.5)
+        self.axes[1].fill_between(self.dates, 0, 30, alpha=0.1, color='green')
+        self.axes[1].fill_between(self.dates, 70, 100, alpha=0.1, color='red')
+        self.axes[1].grid(True, alpha=0.3)
+        self.axes[1].tick_params(axis='x', rotation=45)
+
+        # Plot MACD
+        if any(v is not None for v in self.macd_values):
+            self.axes[2].plot(self.dates, self.macd_values,
+                              label='MACD', color='blue', linewidth=1.5)
+
+        if any(v is not None for v in self.macd_signal_values):
+            self.axes[2].plot(self.dates, self.macd_signal_values,
+                              label='Signal', color='red', linewidth=1.5)
+
+        self.axes[2].set_ylabel('MACD', fontsize=10)
+        self.axes[2].axhline(y=0, color='black', linestyle='-', alpha=0.3)
+        self.axes[2].grid(True, alpha=0.3)
+        self.axes[2].legend(loc='upper left', fontsize=8)
+        self.axes[2].tick_params(axis='x', rotation=45)
+
+        # Plot portfolio value
+        self.axes[3].plot(self.dates, self.portfolio_values,
+                          label='Portfolio Value',
+                          color='darkgreen', linewidth=2)
+
+        if len(self.portfolio_values) > 0:
+            # Add initial capital reference line
+            initial_value = self.portfolio_values[0]
+            self.axes[3].axhline(y=initial_value, color='gray',
+                                 linestyle='--', alpha=0.5,
+                                 label=f'Initial Capital')
+
+        self.axes[3].set_ylabel('Portfolio Value (USD)', fontsize=10)
+        self.axes[3].set_xlabel('Date', fontsize=10)
+        self.axes[3].grid(True, alpha=0.3)
+        self.axes[3].legend(loc='upper left', fontsize=8)
+        self.axes[3].tick_params(axis='x', rotation=45)
+
+        # Format x-axis dates
+        for ax in self.axes:
+            ax.tick_params(axis='x', labelsize=8)
+
+        plt.tight_layout()
