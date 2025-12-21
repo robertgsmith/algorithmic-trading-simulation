@@ -62,4 +62,21 @@ class DataLoader:
             raise ValueError("Data not loaded. Call load_data() first.")
         return len(self.data)
 
+    def get_data_summary(self) -> dict:
+        """Returns a dictionary with summary statistics of the data."""
+        if self.data is None:
+            raise ValueError("Data not loaded. Call load_data() first.")
+
+        prices = self.get_price_series()
+
+        return {
+            'start_date': self.data['Date'].min(),
+            'end_date': self.data['Date'].max(),
+            'num_days': len(self.data),
+            'min_price': prices.min(),
+            'max_price': prices.max(),
+            'mean_price': prices.mean(),
+            'std_price': prices.std()
+        }
+
     
