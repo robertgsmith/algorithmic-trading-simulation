@@ -52,3 +52,23 @@ class PortfolioManager:
         """
         current_value = self.get_portfolio_value(current_price)
         self.portfolio_history.append(current_value)
+
+    def execute_trade(self, signal: int, price: float, timestamp: str) -> str:
+        """
+        Execute a trade based on the signal.
+
+        Args:
+        signal: Trading signal (1=buy, -1=sell, 0=hold)
+        price: Current silver price
+        timestamp: Trade timestamp
+
+        Returns:
+        Trade description string
+        """
+        if signal == 1 and self.silver_position == 0:
+            action = "Buy"
+        elif signal == -1 and self.silver_position > 0:
+            action = "Sell"
+        else:
+            action = "Hold"
+            return action
