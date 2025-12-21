@@ -207,4 +207,5 @@ class TradingVisualizer:
         print(f"Visualization saved to {filepath}")
         print(f"可视化已保存到 {filepath}")
 
-    
+    def show(self):
+        plt.show()
