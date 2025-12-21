@@ -136,7 +136,60 @@ Main trading algorithm class that implements technical indicators
 
         return trading_signal
 
+    def get_rsi_signal(self, prices: pd.Series, index: int) -> int:
+        """
+    Generate trading signal based on RSI levels.
+    Returns: 1 for buy, -1 for sell, 0 for hold
+        """
+        rsi_signal = 0
+        rsi_series = self.calculate_rsi(prices[:index+1])
+        current_rsi = rsi_series.iloc[-1]
 
+        if current_rsi < self.rsi_oversold:
+            rsi_signal = 1  # Oversold: buy signal
+        elif current_rsi > self.rsi_overbought:
+            rsi_signal = -1  # Overbought: sell signal
 
+        if index < self.rsi_period:
+            rsi_signal = 0
+
+        return rsi_signal
+
+    def get_macd_signal(self, prices: pd.Series, index: int) -> int:
+
+        if index < self.macd_slow:
+            return 0
+
+        macd_line, signal_line = self.calculate_macd(prices[:index+1])
+
+        current_macd = macd_line.iloc[-1]
+        current_signal = signal_line.iloc[-1]
+        histogram = current_macd - current_signal
+
+        if index >= 1:
+            prev_macd = macd_line.iloc[-2]
+            prev_signal = signal_line.iloc[-2]
+            prev_histogram = prev_macd - prev_signal
+
+            # MACD crosses above signal with positive histogram (MACD上穿信号线且柱状图为正)
+            if prev_macd <= prev_signal and current_macd > current_signal:
+                if histogram > 0:  # Confirm with positive histogram (用正柱状图确认)
+                    return 1
+            # MACD crosses below signal with negative histogram (MACD下穿信号线且柱状图为负)
+            elif prev_macd >= prev_signal and current_macd < current_signal:
+                if histogram < 0:  # Confirm with negative histogram (用负柱状图确认)
+                    return -1
+
+            # Additional signal: histogram divergence (额外信号：柱状图背离)
+            if index >= 2:
+                prev_prev_histogram = macd_line.iloc[-3] - signal_line.iloc[-3]
+                # Increasing histogram in uptrend (上升趋势中柱状图增加)
+                if histogram > prev_histogram > prev_prev_histogram and histogram > 0.05:
+                    return 1
+                # Decreasing histogram in downtrend (下降趋势中柱状图减少)
+                elif histogram < prev_histogram < prev_prev_histogram and histogram < -0.05:
+                    return -1
+
+        return 0
 
 
