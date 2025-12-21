@@ -220,10 +220,44 @@ class PortfolioManager:
             return 0.0
 
         # Annualize assuming 252 trading days
-        avg_return = np.mean(returns) * 252
-        std_return = np.std(returns) * np.sqrt(252)
+        average_return = np.mean(returns) * 252
+        standard_deviation_return = np.std(returns) * np.sqrt(252)
 
-        sharpe = (avg_return - risk_free_rate) / std_return
+        risk_premium = average_return - risk_free_rate
+        sharpe = risk_premium / standard_deviation_return
         return sharpe
 
+    def get_performance_summary(self) -> Dict:
+        """
+        Get comprehensive performance summary.
 
+        Returns:
+        Dictionary with performance metrics
+        """
+        total_trades = len(self.trades)
+        buy_trades = sum(1 for t in self.trades if t['action'] == 'BUY')
+        sell_trades = sum(1 for t in self.trades if t['action'] == 'SELL')
+
+        # Calculate win rate
+        winning_trades = sum(1 for t in self.trades
+                             if t['action'] == 'SELL' and t.get('profit', 0) > 0)
+        win_rate = (winning_trades / sell_trades * 100) if sell_trades > 0 else 0
+
+        # Calculate total profit
+        total_profit = sum(t.get('profit', 0) for t in self.trades
+                           if t['action'] == 'SELL')
+
+        return_message = {
+            'initial_capital': self.initial_capital,
+            'final_value': self.portfolio_history[-1] if self.portfolio_history else 0,
+            'total_return': self.calculate_returns(),
+            'sharpe_ratio': self.calculate_sharpe_ratio(),
+            'total_trades': total_trades,
+            'buy_trades': buy_trades,
+            'sell_trades': sell_trades,
+            'win_rate': win_rate,
+            'total_profit': total_profit,
+            'current_position': self.silver_position
+        }
+
+        return return_message
