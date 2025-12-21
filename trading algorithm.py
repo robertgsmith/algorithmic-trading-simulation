@@ -192,4 +192,57 @@ Main trading algorithm class that implements technical indicators
 
         return 0
 
+    def generate_combined_signal(self, prices: pd.Series, index: int) -> int:
+        """
+Combine signals from all three indicators with weighted voting.
+
+
+IMPROVED: Added weighted voting and momentum confirmation
+
+
+Each indicator votes: +1 (buy), -1 (sell), or 0 (neutral).
+
+SMA has 2x weight due to trend-following reliability.
+
+
+Args:
+prices: Price series
+index: Current index position
+
+Returns:
+1 for buy, -1 for sell, 0 for hold 
+        """
+        sma_signal = self.get_sma_signal(prices, index)
+        rsi_signal = self.get_rsi_signal(prices, index)
+        macd_signal = self.get_macd_signal(prices, index)
+
+        # Weighted voting: SMA gets 2x weight (加权投票：SMA获得2倍权重)
+        combined_score = (sma_signal * 2) + rsi_signal + macd_signal
+
+        # Add momentum confirmation for stronger signals (为更强信号添加动量确认)
+        if index >= self.momentum_period:
+            momentum = self.calculate_momentum(prices[:index+1])
+            current_momentum = momentum.iloc[-1]
+
+            # Strong buy: positive momentum and bullish signals (强买入：正动量和看涨信号)
+            if combined_score >= 2 and current_momentum > 0:
+                return 1
+            # Strong sell: negative momentum and bearish signals (强卖出：负动量和看跌信号)
+            elif combined_score <= -2 and current_momentum < 0:
+                return -1
+            # Medium buy: at least 2 bullish indicators (中等买入：至少2个看涨指标)
+            elif combined_score >= 1:
+                return 1
+            # Medium sell: at least 2 bearish indicators (中等卖出：至少2个看跌指标)
+            elif combined_score <= -1:
+                return -1
+        else:
+            # Without momentum confirmation (没有动量确认)
+            if combined_score >= 2:
+                return 1
+            elif combined_score <= -2:
+                return -1
+
+        return 0
+
 
