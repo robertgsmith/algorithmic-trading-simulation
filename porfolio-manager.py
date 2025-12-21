@@ -132,7 +132,7 @@ class PortfolioManager:
             price = price,
             units = shares,
             amount = trade_amount,
-            extra_fields = {
+            sell_fields = {
                 "profit": profit,
                 "profit_percent": profit_percent,
             },
@@ -149,7 +149,7 @@ class PortfolioManager:
             price: float,
             units: float,
             amount: float,
-            extra_fields: dict[str, float] | None = None,
+            sell_fields: dict[str, float] | None = None,
         ) -> None:
         trade_record = {
             "timestamp": timestamp,
@@ -160,8 +160,8 @@ class PortfolioManager:
             "portfolio_value": self.get_portfolio_value(price),
         }
 
-        if extra_fields is not None:
-            trade_record.update(extra_fields)
+        if sell_fields is not None:
+            trade_record.update(sell_fields)
 
         self.trades.append(trade_record)
 
