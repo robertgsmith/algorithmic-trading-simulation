@@ -50,7 +50,6 @@ Load and prepare data for simulation.
     def run_simulation(self, real_time: bool = False):
         """
 Run the trading simulation.
-运行交易模拟。
 
 Args:
 real_time: If True, simulate with delays; if False, run quickly (如果为True，则模拟延迟；如果为False，则快速运行)
@@ -58,20 +57,20 @@ real_time: If True, simulate with delays; if False, run quickly (如果为True�
         self.is_running = True
 
         print("Starting trading simulation...")
-        print("开始交易模拟...\n")
 
-        # Setup visualization (设置可视化)
+
+        # Setup visualization
         self.visualizer.setup_plot()
 
-        # Get data (获取数据)
+        # Get data
         prices = self.data_loader.get_price_series()
         dates = self.data_loader.get_date_series()
 
-        # Determine iteration count (确定迭代次数)
+        # Determine iteration count
         max_iter = self.max_iterations if self.max_iterations else len(prices)
         max_iter = min(max_iter, len(prices))
 
-        # Run simulation loop (运行模拟循环)
+        # Run simulation loop
         for i in range(max_iter):
             if not self.is_running:
                 break
@@ -80,38 +79,38 @@ real_time: If True, simulate with delays; if False, run quickly (如果为True�
             current_date = dates.iloc[i]
             current_price = prices.iloc[i]
 
-            # Generate trading signal (生成交易信号)
+            # Generate trading signal
             signal = self.algorithm.generate_combined_signal(prices, i)
 
-            # Get all indicator values (获取所有指标值)
+            # Get all indicator values
             indicators = self.algorithm.get_all_indicators(prices, i)
 
-            # Execute trade if signal is generated (如果生成信号则执行交易)
+            # Execute trade if signal is generated
             trade_action = self.portfolio.execute_trade(
                 signal, current_price, str(current_date.date()))
 
-            # Update portfolio value (更新投资组合价值)
+            # Update portfolio value
             self.portfolio.update_portfolio_history(current_price)
             current_portfolio_value = self.portfolio.get_portfolio_value(current_price)
 
-            # Update visualization (更新可视化)
+            # Update visualization
             self.visualizer.update_data(
                 current_date, current_price, indicators,
                 signal, current_portfolio_value)
 
-            # Print progress (打印进度)
+            # Print progress
             if trade_action != "Hold":
                 print(f"[{current_date.date()}] Price: ${current_price:.2f} | {trade_action}")
-                print(f"  Portfolio Value (投资组合价值): ${current_portfolio_value:,.2f}\n")
+                print(f"  Portfolio Value : ${current_portfolio_value:,.2f}\n")
 
-            # Render frame periodically (定期渲染帧)
+            # Render frame periodically
             if i % 10 == 0 or i == max_iter - 1:
                 self.visualizer.render_frame()
                 if real_time:
                     self.visualizer.fig.canvas.draw()
                     self.visualizer.fig.canvas.flush_events()
 
-            # Simulate real-time delay (模拟实时延迟)
+            # Simulate real-time delay 
             if real_time:
                 time.sleep(self.update_interval)
 
