@@ -151,3 +151,8 @@ Print final performance summary.
     def show_visualization(self):
 
         self.visualizer.show()
+
+    def stop_simulation(self):
+       
+        self.is_running = False
+        print("\nSimulation stopped by user.")
