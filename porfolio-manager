@@ -21,8 +21,13 @@ class PortfolioManager:
             position_size: Fraction of portfolio to use per trade
                          - Increased from 10% to 20% for more aggressive trading
         """
+        self.initial_capital = initial_capital
         self.cash = initial_capital
+        self.position_size = position_size
         self.silver_position = 0.0  # Amount of silver owned
+
+        # Track portfolio value over time
+        self.portfolio_history: List[float] = [initial_capital]
 
     def get_portfolio_value(self, current_price: float) -> float:
         """
@@ -37,3 +42,13 @@ class PortfolioManager:
         silver_position_value = self.silver_position * current_price
         portfolio_value = self.cash + silver_position_value
         return portfolio_value
+
+    def update_portfolio_history(self, current_price: float):
+        """
+        Update portfolio value history.
+
+        Args:
+        current_price: Current silver price
+        """
+        current_value = self.get_portfolio_value(current_price)
+        self.portfolio_history.append(current_value)
