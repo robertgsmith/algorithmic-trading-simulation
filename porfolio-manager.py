@@ -1,0 +1,169 @@
+"""
+Portfolio Manager Module
+This module manages the trading portfolio, tracks positions, and calculates performance metrics.
+"""
+
+from typing import List, Dict
+import numpy as np
+
+
+class PortfolioManager:
+    """
+    Manages trading portfolio including positions, cash, and performance metrics.
+    """
+
+    def __init__(self, initial_capital: float = 100000.0, position_size: float = 0.20):
+        """
+        Initialize portfolio manager.
+
+        Args:
+            initial_capital: Starting capital in USD
+            position_size: Fraction of portfolio to use per trade
+        """
+        self.initial_capital = initial_capital
+        self.cash = initial_capital
+        self.position_size = position_size
+        self.silver_position = 0.0  # Amount of silver owned
+        self.position_cost = 0.0  # Cost basis of current position
+
+        # Track all trades
+        self.trades: List[Dict] = []
+
+        # Track portfolio value over time
+        self.portfolio_history: List[float] = [initial_capital]
+
+    def get_portfolio_value(self, current_price: float) -> float:
+        """
+        Calculate current portfolio value.
+
+        Args:
+        current_price: Current silver price
+
+        Returns:
+        Total portfolio value
+        """
+        silver_position_value = self.silver_position * current_price
+        portfolio_value = self.cash + silver_position_value
+        return portfolio_value
+
+    def update_portfolio_history(self, current_price: float):
+        """
+        Update portfolio value history.
+
+        Args:
+        current_price: Current silver price
+        """
+        current_value = self.get_portfolio_value(current_price)
+        self.portfolio_history.append(current_value)
+
+    def execute_trade(self, signal: int, price: float, timestamp: str) -> str:
+        """
+        Execute a trade based on the signal.
+
+        Args:
+        signal: Trading signal (1=buy, -1=sell, 0=hold)
+        price: Current silver price
+        timestamp: Trade timestamp
+
+        Returns:
+        Trade description string
+        """
+        if signal == 1 and self.silver_position == 0:
+            trade_message = self._execute_buy(price, timestamp)
+        elif signal == -1 and self.silver_position > 0:
+            trade_message = self._execute_sell(price, timestamp)
+        else:
+            trade_message = "Hold"
+        return trade_message
+
+    def _execute_buy(self, price: float, timestamp: str) -> str:
+        """
+        Execute a buy order.
+
+        Args:
+        price: Current silver price
+        timestamp: Trade timestamp
+
+        Returns:
+        Trade description
+        """
+        trade_amount = self.cash * self.position_size
+        shares = trade_amount / price
+
+        self.silver_position = shares
+        self.position_cost = price
+        self.cash = self.cash - trade_amount
+
+        self._record_trade(
+            timestamp = timestamp,
+            action = "BUY",
+            price = price,
+            units = shares,
+            amount = trade_amount,
+        )
+
+        trade_message = f"BUY: {shares:.2f} oz @ ${price:.2f}"
+        return trade_message
+
+    def _execute_sell(self, price: float, timestamp: str) -> str:
+        """
+        Execute a sell order.
+
+        Args:
+        price: Current silver price
+        timestamp: Trade timestamp
+
+        Returns:
+        Trade description
+        """
+        shares = self.silver_position
+        trade_amount = shares * price
+        profit_per_share = (price - self.position_cost)
+        profit = profit_per_share * shares
+        profit_percent = (profit_per_share / self.position_cost) * 100
+
+        self.cash += trade_amount
+        self.silver_position = 0.0
+        self.position_cost = 0.0
+
+        self._record_trade(
+            timestamp = timestamp,
+            action = "SELL",
+            price = price,
+            units = shares,
+            amount = trade_amount,
+            extra_fields = {
+                "profit": profit,
+                "profit_percent": profit_percent,
+            },
+        )
+
+        trade_message = f"SELL: {shares:.2f} oz @ ${price:.2f} (P/L: ${profit:.2f}, {profit_percent:.2f}%)"
+        return trade_message
+
+    def _record_trade(
+            self,
+            *,
+            timestamp: str,
+            action: str,
+            price: float,
+            units: float,
+            amount: float,
+            extra_fields: dict[str, float] | None = None,
+        ) -> None:
+        trade_record = {
+            "timestamp": timestamp,
+            "action": action,
+            "price": price,
+            "shares": units,
+            "amount": amount,
+            "portfolio_value": self.get_portfolio_value(price),
+        }
+
+        if extra_fields is not None:
+            trade_record.update(extra_fields)
+
+        self.trades.append(trade_record)
+
+
+
