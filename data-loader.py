@@ -22,3 +22,24 @@ class DataLoader:
             raise FileNotFoundError(f"Data file not found: {self.filepath}")
         except Exception as e:
             raise Exception(f"Error loading data: {str(e)}")
+
+    def _preprocess_data(self):
+        """
+        Preprocess the loaded data. This includes: parsing dates, sorting by date,
+        handling missing values, converting price columns to float """
+
+        self.data['Date'] = pd.to_datetime(self.data['Date']) # Parse date column
+
+        self.data = self.data.sort_values('Date').reset_index(drop=True) # Sort by date in ascending order
+
+        price_columns = ['Close/Last', 'Open', 'High', 'Low'] # Clean price columns - remove any non-numeric characters
+        
+        for col in price_columns:
+            if col in self.data.columns:
+                if self.data[col].dtype == 'object':
+                    self.data[col] = self.data[col].str.replace('$', '').str.strip()
+                self.data[col] = pd.to_numeric(self.data[col], errors='coerce') # Remove any currency symbols or spaces
+
+        self.data.fillna(method='ffill', inplace=True) # Handle missing values by forward filling
+
+        self.data.dropna(inplace=True) # Drop any remaining rows with missing values
