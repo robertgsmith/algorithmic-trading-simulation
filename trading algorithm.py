@@ -66,6 +66,7 @@ Main trading algorithm class that implements technical indicators
         return final_rsi
 
     def calculate_macd(self, prices: pd.Series) -> Tuple[pd.Series, pd.Series]:
+        # Calculate MACD and Signal line.
 
         ema_fast = prices.ewm(span=self.macd_fast, adjust=False).mean()
         ema_slow = prices.ewm(span=self.macd_slow, adjust=False).mean()
@@ -75,12 +76,25 @@ Main trading algorithm class that implements technical indicators
         return macd_line, signal_line
 
     def calculate_momentum(self, prices: pd.Series) -> pd.Series:
+        #Calculate price momentum indicator.
 
         momentum_price = prices.diff(self.momentum_period)
 
         return momentum_price
 
     
+    def calculate_bollinger_bands(self, prices: pd.Series, period: int = 20) -> Tuple[pd.Series, pd.Series, pd.Series]:
+
+    #Calculate Bollinger Bands.
+
+        middle_band = prices.rolling(window=period, min_periods=1).mean()
+        std = prices.rolling(window=period, min_periods=1).std()
+        upper_band = middle_band + (2 * std)
+        lower_band = middle_band - (2 * std)
+
+        return upper_band, middle_band, lower_band
+
+
 
 
 
