@@ -55,3 +55,11 @@ class DataLoader:
         if self.data is None:
             raise ValueError("Data not loaded. Call load_data() first.")
         return self.data['Date']
+
+    def get_data_length(self) -> int:
+        """Get the number of data points and returns the number of rows in dataset."""
+        if self.data is None:
+            raise ValueError("Data not loaded. Call load_data() first.")
+        return len(self.data)
+
+    
