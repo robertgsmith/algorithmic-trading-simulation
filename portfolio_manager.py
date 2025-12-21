@@ -44,9 +44,12 @@ class PortfolioManager:
         Returns:
         Trade description string
         """
-        if signal == 1 and self.silver_position == 0:
+        should_buy_silver = signal == 1 and self.silver_position == 0
+        should_sell_silver = signal == -1 and self.silver_position > 0
+
+        if should_buy_silver:
             trade_message = self._execute_buy(price, timestamp)
-        elif signal == -1 and self.silver_position > 0:
+        elif should_sell_silver:
             trade_message = self._execute_sell(price, timestamp)
         else:
             trade_message = "Hold"
