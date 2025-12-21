@@ -64,3 +64,15 @@ Main trading algorithm class that implements technical indicators
         final_rsi = rsi.fillna(50)
 
         return final_rsi
+
+    def calculate_macd(self, prices: pd.Series) -> Tuple[pd.Series, pd.Series]:
+        ema_fast = prices.ewm(span=self.macd_fast, adjust=False).mean()
+        ema_slow = prices.ewm(span=self.macd_slow, adjust=False).mean()
+        macd_line = ema_fast - ema_slow
+        signal_line = macd_line.ewm(span=self.macd_signal, adjust=False).mean()
+        return macd_line, signal_line
+
+    
+
+
+
