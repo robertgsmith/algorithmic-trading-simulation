@@ -99,7 +99,8 @@ class TradingSimulation:
                 signal, current_portfolio_value)
 
             # Print progress
-            if trade_action != "Hold":
+            trade_is_not_hold = trade_action != "Hold"
+            if trade_is_not_hold:
                 print(f"[{current_date.date()}] Price: ${current_price:.2f} | {trade_action}")
                 print(f"  Portfolio Value : ${current_portfolio_value:,.2f}\n")
 
