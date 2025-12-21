@@ -69,7 +69,7 @@ class TradingVisualizer:
 
         # Configure portfolio value chart
         self.axes[3].set_ylabel('Portfolio Value (USD)', fontsize=10)
-        self.axes[3].set_xlabel('Date\n日期', fontsize=10)
+        self.axes[3].set_xlabel('Date', fontsize=10)
         self.axes[3].grid(True, alpha=0.3)
 
         plt.tight_layout()
@@ -130,7 +130,7 @@ class TradingVisualizer:
         if self.buy_dates:
             self.axes[0].scatter(self.buy_dates, self.buy_prices,
                                  color='green', marker='^', s=100,
-                                 label='Buy (买入)', zorder=5)
+                                 label='Buy', zorder=5)
 
         if self.sell_dates:
             self.axes[0].scatter(self.sell_dates, self.sell_prices,
@@ -205,7 +205,6 @@ class TradingVisualizer:
         self.render_frame()
         plt.savefig(filepath, dpi=150, bbox_inches='tight')
         print(f"Visualization saved to {filepath}")
-        print(f"可视化已保存到 {filepath}")
 
     def show(self):
         plt.show()

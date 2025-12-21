@@ -10,7 +10,7 @@ def main():
     DATA_FILE = "silver_prices.csv"  # Path to silver price data
     INITIAL_CAPITAL = 100000.0       # Starting capital in USD
     UPDATE_INTERVAL = 0.05           # Seconds between updates
-    MAX_ITERATIONS = None            # None to process all data ne表示处理
+    MAX_ITERATIONS = None            # None to process all data natively
 
     print("="*60)
     print("Silver (XAG/USD) Algorithmic Trading Simulation")

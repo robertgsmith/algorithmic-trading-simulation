@@ -171,22 +171,22 @@ Main trading algorithm class that implements technical indicators
             prev_signal = signal_line.iloc[-2]
             prev_histogram = prev_macd - prev_signal
 
-            # MACD crosses above signal with positive histogram (MACD上穿信号线且柱状图为正)
+            # MACD crosses above signal with positive histogram 
             if prev_macd <= prev_signal and current_macd > current_signal:
-                if histogram > 0:  # Confirm with positive histogram (用正柱状图确认)
+                if histogram > 0:  # Confirm with positive histogram
                     return 1
-            # MACD crosses below signal with negative histogram (MACD下穿信号线且柱状图为负)
+            # MACD crosses below signal with negative histogram
             elif prev_macd >= prev_signal and current_macd < current_signal:
-                if histogram < 0:  # Confirm with negative histogram (用负柱状图确认)
+                if histogram < 0:  # Confirm with negative histogram
                     return -1
 
-            # Additional signal: histogram divergence (额外信号：柱状图背离)
+            # Additional signal: histogram divergence
             if index >= 2:
                 prev_prev_histogram = macd_line.iloc[-3] - signal_line.iloc[-3]
-                # Increasing histogram in uptrend (上升趋势中柱状图增加)
+                # Increasing histogram in uptrend
                 if histogram > prev_histogram > prev_prev_histogram and histogram > 0.05:
                     return 1
-                # Decreasing histogram in downtrend (下降趋势中柱状图减少)
+                # Decreasing histogram in downtrend
                 elif histogram < prev_histogram < prev_prev_histogram and histogram < -0.05:
                     return -1
 
@@ -211,28 +211,28 @@ Main trading algorithm class that implements technical indicators
         rsi_signal = self.get_rsi_signal(prices, index)
         macd_signal = self.get_macd_signal(prices, index)
 
-        # Weighted voting: SMA gets 2x weight (加权投票：SMA获得2倍权重)
+        # Weighted voting: SMA gets 2x weight
         combined_score = (sma_signal * 2) + rsi_signal + macd_signal
 
-        # Add momentum confirmation for stronger signals (为更强信号添加动量确认)
+        # Add momentum confirmation for stronger signals
         if index >= self.momentum_period:
             momentum = self.calculate_momentum(prices[:index+1])
             current_momentum = momentum.iloc[-1]
 
-            # Strong buy: positive momentum and bullish signals (强买入：正动量和看涨信号)
+            # Strong buy: positive momentum and bullish signals
             if combined_score >= 2 and current_momentum > 0:
                 return 1
-            # Strong sell: negative momentum and bearish signals (强卖出：负动量和看跌信号)
+            # Strong sell: negative momentum and bearish signals
             elif combined_score <= -2 and current_momentum < 0:
                 return -1
-            # Medium buy: at least 2 bullish indicators (中等买入：至少2个看涨指标)
+            # Medium buy: at least 2 bullish indicators
             elif combined_score >= 1:
                 return 1
-            # Medium sell: at least 2 bearish indicators (中等卖出：至少2个看跌指标)
+            # Medium sell: at least 2 bearish indicators
             elif combined_score <= -1:
                 return -1
         else:
-            # Without momentum confirmation (没有动量确认)
+            # Without momentum confirmation
             if combined_score >= 2:
                 return 1
             elif combined_score <= -2:
@@ -245,7 +245,7 @@ Main trading algorithm class that implements technical indicators
     Calculate all indicator values at current index.
 
     Returns:
-    Dictionary with all indicator values (包含所有指标值的字典)
+    Dictionary with all indicator values
         """
         indicators = {}
 

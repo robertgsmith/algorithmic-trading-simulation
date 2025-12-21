@@ -52,7 +52,7 @@ Load and prepare data for simulation.
 Run the trading simulation.
 
 Args:
-real_time: If True, simulate with delays; if False, run quickly (如果为True，则模拟延迟；如果为False，则快速运行)
+real_time: If True, simulate with delays; if False, run quickly 
         """
         self.is_running = True
 
@@ -117,10 +117,10 @@ real_time: If True, simulate with delays; if False, run quickly (如果为True�
         self._print_final_summary()
 
     def _print_final_summary(self):
-            """
-Print final performance summary.
 
-        """
+    #Print final performance summary.
+
+
 
         print("\n" + "="*60)
         print("SIMULATION COMPLETE ")
