@@ -33,3 +33,43 @@ class TradingVisualizer:
 
         # Portfolio values
         self.portfolio_values: List = []
+
+    def setup_plot(self):
+        """
+        Set up the figure and subplots. Creates four subplots:
+        1. Price chart with SMA lines and buy/sell markers
+        2. RSI indicator
+        3. MACD indicator
+        4. Portfolio value
+        """
+        plt.style.use('seaborn-v0_8-darkgrid')
+        self.fig, self.axes = plt.subplots(4, 1, figsize=self.figsize,
+                                           gridspec_kw={'height_ratios': [3, 1, 1, 1]})
+        self.fig.suptitle('Silver (XAG/USD) Algorithmic Trading Simulation',
+                          fontsize=16, fontweight='bold')
+
+        # Configure price chart
+        self.axes[0].set_ylabel('Price (USD/oz)', fontsize=10)
+        self.axes[0].grid(True, alpha=0.3)
+        self.axes[0].legend(loc='upper left', fontsize=8)
+
+        # Configure RSI chart
+        self.axes[1].set_ylabel('RSI', fontsize=10)
+        self.axes[1].set_ylim(0, 100)
+        self.axes[1].axhline(y=70, color='r', linestyle='--', alpha=0.5, label='Overbought')
+        self.axes[1].axhline(y=30, color='g', linestyle='--', alpha=0.5, label='Oversold')
+        self.axes[1].grid(True, alpha=0.3)
+        self.axes[1].legend(loc='upper right', fontsize=8)
+
+        # Configure MACD chart
+        self.axes[2].set_ylabel('MACD', fontsize=10)
+        self.axes[2].axhline(y=0, color='black', linestyle='-', alpha=0.3)
+        self.axes[2].grid(True, alpha=0.3)
+        self.axes[2].legend(loc='upper left', fontsize=8)
+
+        # Configure portfolio value chart
+        self.axes[3].set_ylabel('Portfolio Value (USD)', fontsize=10)
+        self.axes[3].set_xlabel('Date\n日期', fontsize=10)
+        self.axes[3].grid(True, alpha=0.3)
+
+        plt.tight_layout()
