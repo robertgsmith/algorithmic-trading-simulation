@@ -147,3 +147,7 @@ Print final performance summary.
         Save the final visualization.
         """
         self.visualizer.save_final_plot(output_path)
+
+    def show_visualization(self):
+
+        self.visualizer.show()
