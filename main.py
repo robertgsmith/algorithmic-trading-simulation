@@ -46,4 +46,7 @@ def main():
         print(f"\nUnexpected error: {e}")
         import traceback
         traceback.print_exc()
+        
+if __name__ == "__main__":
+    main()
 
