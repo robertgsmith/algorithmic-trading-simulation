@@ -111,7 +111,7 @@ class PortfolioManager:
             price = price,
             units = shares,
             amount = trade_amount,
-            sell_fields = {
+            realised_profit_loss = {
                 "profit": profit,
                 "profit_percent": profit_percent,
             },
@@ -128,7 +128,7 @@ class PortfolioManager:
             price: float,
             units: float,
             amount: float,
-            sell_fields: dict[str, float] | None = None,
+            realised_profit_loss: dict[str, float] | None = None,
         ) -> None:
         """
         Record a trade in the trade history.
@@ -151,8 +151,8 @@ class PortfolioManager:
             "portfolio_value": self.get_portfolio_value(price),
         }
 
-        if sell_fields is not None:
-            trade_record.update(sell_fields)
+        if realised_profit_loss is not None:
+            trade_record.update(realised_profit_loss)
 
         self.trades.append(trade_record)
 
@@ -195,3 +195,35 @@ class PortfolioManager:
         else:
             trade_returns = 0.0
         return trade_returns
+
+    def calculate_sharpe_ratio(self, risk_free_rate: float = 0.02) -> float:
+        """
+        Calculate Sharpe ratio for the portfolio.
+
+        The Sharpe ratio measures risk-adjusted return.
+
+        Args:
+        risk_free_rate: Annual risk-free rate
+
+        Returns:
+        Sharpe ratio
+        """
+        less_than_two_trades = len(self.portfolio_history) < 2
+        if less_than_two_trades:
+            return 0.0
+
+        # Calculate daily returns
+        returns = np.diff(self.portfolio_history) / self.portfolio_history[:-1]
+
+        return_is_not_enough = len(returns) == 0 or np.std(returns) == 0
+        if return_is_not_enough:
+            return 0.0
+
+        # Annualize assuming 252 trading days
+        avg_return = np.mean(returns) * 252
+        std_return = np.std(returns) * np.sqrt(252)
+
+        sharpe = (avg_return - risk_free_rate) / std_return
+        return sharpe
+
+
