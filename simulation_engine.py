@@ -30,7 +30,7 @@ class TradingSimulation:
 
     def load_data(self):
         """
-Load and prepare data for simulation.
+        Load and prepare data for simulation.
 
         """
         print("Loading silver price data...")
@@ -49,10 +49,10 @@ Load and prepare data for simulation.
 
     def run_simulation(self, real_time: bool = False):
         """
-Run the trading simulation.
+        Run the trading simulation.
 
-Args:
-real_time: If True, simulate with delays; if False, run quickly 
+        Args:
+        real_time: If True, simulate with delays; if False, run quickly
         """
         self.is_running = True
 
@@ -71,19 +71,19 @@ real_time: If True, simulate with delays; if False, run quickly
         max_iter = min(max_iter, len(prices))
 
         # Run simulation loop
-        for i in range(max_iter):
+        for iter in range(max_iter):
             if not self.is_running:
                 break
 
-            self.current_index = i
-            current_date = dates.iloc[i]
-            current_price = prices.iloc[i]
+            self.current_index = iter
+            current_date = dates.iloc[iter]
+            current_price = prices.iloc[iter]
 
             # Generate trading signal
-            signal = self.algorithm.generate_combined_signal(prices, i)
+            signal = self.algorithm.generate_combined_signal(prices, iter)
 
             # Get all indicator values
-            indicators = self.algorithm.get_all_indicators(prices, i)
+            indicators = self.algorithm.get_all_indicators(prices, iter)
 
             # Execute trade if signal is generated
             trade_action = self.portfolio.execute_trade(
@@ -104,7 +104,8 @@ real_time: If True, simulate with delays; if False, run quickly
                 print(f"  Portfolio Value : ${current_portfolio_value:,.2f}\n")
 
             # Render frame periodically
-            if i % 10 == 0 or i == max_iter - 1:
+            should_render_frame = iter % 10 == 0 or iter == max_iter - 1
+            if should_render_frame:
                 self.visualizer.render_frame()
                 if real_time:
                     self.visualizer.fig.canvas.draw()
@@ -118,10 +119,7 @@ real_time: If True, simulate with delays; if False, run quickly
 
     def _print_final_summary(self):
 
-    #Print final performance summary.
-
-
-
+        # Print final performance summary.
         print("\n" + "="*60)
         print("SIMULATION COMPLETE ")
         print("="*60)
