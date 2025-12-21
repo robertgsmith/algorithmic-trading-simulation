@@ -43,3 +43,10 @@ class DataLoader:
         self.data.fillna(method='ffill', inplace=True) # Handle missing values by forward filling
 
         self.data.dropna(inplace=True) # Drop any remaining rows with missing values
+
+    def get_price_series(self) -> pd.Series:
+        """Returns the price series."""
+        if self.data is None:
+            raise ValueError("Data not loaded. Call load_data() first.")
+        return self.data['Close/Last']
+    
