@@ -32,30 +32,6 @@ class PortfolioManager:
         # Track portfolio value over time
         self.portfolio_history: List[float] = [initial_capital]
 
-    def get_portfolio_value(self, current_price: float) -> float:
-        """
-        Calculate current portfolio value.
-
-        Args:
-        current_price: Current silver price
-
-        Returns:
-        Total portfolio value
-        """
-        silver_position_value = self.silver_position * current_price
-        portfolio_value = self.cash + silver_position_value
-        return portfolio_value
-
-    def update_portfolio_history(self, current_price: float):
-        """
-        Update portfolio value history.
-
-        Args:
-        current_price: Current silver price
-        """
-        current_value = self.get_portfolio_value(current_price)
-        self.portfolio_history.append(current_value)
-
     def execute_trade(self, signal: int, price: float, timestamp: str) -> str:
         """
         Execute a trade based on the signal.
@@ -166,4 +142,28 @@ class PortfolioManager:
         self.trades.append(trade_record)
 
 
+    def get_portfolio_value(self, current_price: float) -> float:
+        """
+        Calculate current portfolio value.
 
+        Args:
+        current_price: Current silver price
+
+        Returns:
+        Total portfolio value
+        """
+        silver_position_value = self.silver_position * current_price
+        portfolio_value = self.cash + silver_position_value
+        return portfolio_value
+
+    def update_portfolio_history(self, current_price: float):
+        """
+        Update portfolio value history.
+
+        Args:
+        current_price: Current silver price
+        """
+        current_value = self.get_portfolio_value(current_price)
+        self.portfolio_history.append(current_value)
+
+    
