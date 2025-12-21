@@ -8,9 +8,11 @@ This module implements the core trading logic using technical indicators:
 
 
 """
-import pandas as pd
-import numpy as np
 from typing import Tuple, Dict
+
+import numpy as np
+import pandas as pd
+
 
 class TradingAlgorithm:
     """
@@ -85,7 +87,7 @@ Main trading algorithm class that implements technical indicators
     
     def calculate_bollinger_bands(self, prices: pd.Series, period: int = 20) -> Tuple[pd.Series, pd.Series, pd.Series]:
 
-    #Calculate Bollinger Bands.
+        #Calculate Bollinger Bands.
 
         middle_band = prices.rolling(window=period, min_periods=1).mean()
         std = prices.rolling(window=period, min_periods=1).std()
@@ -93,6 +95,46 @@ Main trading algorithm class that implements technical indicators
         lower_band = middle_band - (2 * std)
 
         return upper_band, middle_band, lower_band
+
+    def get_sma_signal(self, prices: pd.Series, index: int) -> int:
+        #Generate trading signal based on SMA crossover with trend strength.
+
+        trading_signal = 0
+
+        sma_short_series = self.calculate_sma(prices[:index+1], self.sma_short)
+        sma_long_series = self.calculate_sma(prices[:index+1], self.sma_long)
+
+        current_short = sma_short_series.iloc[-1]
+        current_long = sma_long_series.iloc[-1]
+        current_price = prices.iloc[index]
+
+        if index >= 1:
+            prev_short = sma_short_series.iloc[-2]
+            prev_long = sma_long_series.iloc[-2]
+
+            # Calculate trend strength
+            trend_strength = abs(current_short - current_long) / current_long
+
+            # Golden cross with strong uptrend
+            if prev_short <= prev_long and current_short > current_long:
+                if trend_strength > 0.01:  # At least 1% separation
+                    trading_signal = 1
+            # Death cross with strong downtrend
+            elif prev_short >= prev_long and current_short < current_long:
+                if trend_strength > 0.01:
+                    trading_signal = -1
+
+            # Additional signal: price significantly above/below both SMAs
+
+            elif current_price > current_short * 1.02 and current_short > current_long:
+                trading_signal = 1
+            elif current_price < current_short * 0.98 and current_short < current_long:
+                trading_signal = -1
+
+        if index < self.sma_long:
+            trading_signal = 0
+
+        return trading_signal
 
 
 
