@@ -115,3 +115,28 @@ real_time: If True, simulate with delays; if False, run quickly (如果为True�
                 time.sleep(self.update_interval)
 
         self._print_final_summary()
+
+    def _print_final_summary(self):
+            """
+Print final performance summary.
+
+        """
+        print("\n" + "="*60)
+        print("SIMULATION COMPLETE ")
+        print("="*60)
+
+        performance = self.portfolio.get_performance_summary()
+
+        print(f"\nPerformance Summary :")
+        print(f"  Initial Capital : ${performance['initial_capital']:,.2f}")
+        print(f"  Final Portfolio Value: ${performance['final_value']:,.2f}")
+        print(f"  Total Return : {performance['total_return']:.2f}%")
+        print(f"  Sharpe Ratio : {performance['sharpe_ratio']:.2f}")
+        print(f"\nTrading Statistics :")
+        print(f"  Total Trades : {performance['total_trades']}")
+        print(f"  Buy Trades : {performance['buy_trades']}")
+        print(f"  Sell Trades : {performance['sell_trades']}")
+        print(f"  Win Rate : {performance['win_rate']:.2f}%")
+        print(f"  Total Profit from Trades: ${performance['total_profit']:,.2f}")
+        print(f"  Current Position : {performance['current_position']:.2f} oz")
+        print("\n" + "="*60)
