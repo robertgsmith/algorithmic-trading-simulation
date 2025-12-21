@@ -176,3 +176,19 @@ class PortfolioManager:
         """
         current_value = self.get_portfolio_value(current_price)
         self.portfolio_history.append(current_value)
+
+    def calculate_returns(self) -> float:
+        """
+        Calculate total return percentage.
+
+        Returns:
+        Total return in percentage
+        """
+        have_portfolio_history = len(self.portfolio_history) > 0
+        if have_portfolio_history:
+            final_value = self.portfolio_history[-1]
+            profit_loss = final_value - self.initial_capital
+            trade_returns = (profit_loss / self.initial_capital) * 100
+        else:
+            trade_returns = 0.0
+        return trade_returns
