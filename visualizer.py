@@ -104,3 +104,42 @@ class TradingVisualizer:
         elif signal == -1:  # Sell
             self.sell_dates.append(date)
             self.sell_prices.append(price)
+
+    def render_frame(self):
+        """Render current frame of the visualization."""
+
+        # Clear all axes
+        for ax in self.axes:
+            ax.clear()
+
+        # Plot price and SMA lines
+        self.axes[0].plot(self.dates, self.prices, label='Silver Price',
+                          color='black', linewidth=1.5)
+
+        if any(v is not None for v in self.sma_short_values):
+            self.axes[0].plot(self.dates, self.sma_short_values,
+                              label=f'SMA Short', color='blue',
+                              linewidth=1, alpha=0.7)
+
+        if any(v is not None for v in self.sma_long_values):
+            self.axes[0].plot(self.dates, self.sma_long_values,
+                              label=f'SMA Long', color='orange',
+                              linewidth=1, alpha=0.7)
+
+        # Plot buy/sell markers
+        if self.buy_dates:
+            self.axes[0].scatter(self.buy_dates, self.buy_prices,
+                                 color='green', marker='^', s=100,
+                                 label='Buy (买入)', zorder=5)
+
+        if self.sell_dates:
+            self.axes[0].scatter(self.sell_dates, self.sell_prices,
+                                 color='red', marker='v', s=100,
+                                 label='Sell', zorder=5)
+
+        self.axes[0].set_ylabel('Price (USD/oz)', fontsize=10)
+        self.axes[0].grid(True, alpha=0.3)
+        self.axes[0].legend(loc='upper left', fontsize=8)
+        self.axes[0].tick_params(axis='x', rotation=45)
+
+        
