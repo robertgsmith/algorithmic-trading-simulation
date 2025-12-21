@@ -194,3 +194,17 @@ class TradingVisualizer:
             ax.tick_params(axis='x', labelsize=8)
 
         plt.tight_layout()
+
+    def save_final_plot(self, filepath: str):
+        """
+        Save the final visualization to file.
+
+        Args:
+        filepath: Path to save the image
+        """
+        self.render_frame()
+        plt.savefig(filepath, dpi=150, bbox_inches='tight')
+        print(f"Visualization saved to {filepath}")
+        print(f"可视化已保存到 {filepath}")
+
+    
