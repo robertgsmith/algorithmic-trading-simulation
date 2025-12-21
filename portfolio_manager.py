@@ -127,6 +127,18 @@ class PortfolioManager:
             amount: float,
             sell_fields: dict[str, float] | None = None,
         ) -> None:
+        """
+        Record a trade in the trade history.
+
+        Args:
+        timestamp: trade timestamp
+        action: action of trade (BUY or SELL)
+        price: current silver price
+        units: shares of silver bought or sold
+        amount: capital invested in trade
+        profit: profit or loss in trade (if sold)
+        profit_percent: profit or loss percentage in trade (if sold)
+        """
         trade_record = {
             "timestamp": timestamp,
             "action": action,
@@ -166,4 +178,3 @@ class PortfolioManager:
         current_value = self.get_portfolio_value(current_price)
         self.portfolio_history.append(current_value)
 
-    
