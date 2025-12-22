@@ -94,10 +94,13 @@ class TradingVisualizer:
         self.macd_signal_values.append(indicators.get('macd_signal'))
 
         # Record trade markers
-        if signal == 1:  # Buy
+        is_buy_signal = signal == 1
+        is_sell_signal = signal == -1
+
+        if is_buy_signal:
             self.buy_dates.append(date)
             self.buy_prices.append(price)
-        elif signal == -1:  # Sell
+        elif is_sell_signal:
             self.sell_dates.append(date)
             self.sell_prices.append(price)
 

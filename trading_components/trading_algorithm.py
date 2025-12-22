@@ -43,14 +43,14 @@ Main trading algorithm class that implements technical indicators
         self.momentum_period = momentum_period
 
     def calculate_sma(self, prices: pd.Series, period: int) -> pd.Series:
-        #Calculate simple moving average
+        # Calculate simple moving average
 
         sma = prices.rolling(window=period, min_periods=1).mean()
 
         return sma
 
     def calculate_rsi(self, prices: pd.Series) -> pd.Series:
-        #Calculate relative strength index
+        # Calculate relative strength index
 
         delta = prices.diff()
 
@@ -78,7 +78,7 @@ Main trading algorithm class that implements technical indicators
         return macd_line, signal_line
 
     def calculate_momentum(self, prices: pd.Series) -> pd.Series:
-        #Calculate price momentum indicator.
+        # Calculate price momentum indicator.
 
         momentum_price = prices.diff(self.momentum_period)
 
@@ -86,8 +86,7 @@ Main trading algorithm class that implements technical indicators
 
     
     def calculate_bollinger_bands(self, prices: pd.Series, period: int = 20) -> Tuple[pd.Series, pd.Series, pd.Series]:
-
-        #Calculate Bollinger Bands.
+        # Calculate Bollinger Bands.
 
         middle_band = prices.rolling(window=period, min_periods=1).mean()
         std = prices.rolling(window=period, min_periods=1).std()
@@ -97,7 +96,7 @@ Main trading algorithm class that implements technical indicators
         return upper_band, middle_band, lower_band
 
     def get_sma_signal(self, prices: pd.Series, index: int) -> int:
-        #Generate trading signal based on SMA crossover with trend strength.
+        # Generate trading signal based on SMA crossover with trend strength.
 
         trading_signal = 0
 
@@ -108,7 +107,8 @@ Main trading algorithm class that implements technical indicators
         current_long = sma_long_series.iloc[-1]
         current_price = prices.iloc[index]
 
-        if index >= 1:
+        index_is_greater_than_zero = index >= 1
+        if index_is_greater_than_zero:
             prev_short = sma_short_series.iloc[-2]
             prev_long = sma_long_series.iloc[-2]
 
@@ -138,8 +138,8 @@ Main trading algorithm class that implements technical indicators
 
     def get_rsi_signal(self, prices: pd.Series, index: int) -> int:
         """
-    Generate trading signal based on RSI levels.
-    Returns: 1 for buy, -1 for sell, 0 for hold
+        Generate trading signal based on RSI levels.
+        Returns: 1 for buy, -1 for sell, 0 for hold
         """
         rsi_signal = 0
         rsi_series = self.calculate_rsi(prices[:index+1])
@@ -194,18 +194,18 @@ Main trading algorithm class that implements technical indicators
 
     def generate_combined_signal(self, prices: pd.Series, index: int) -> int:
         """
-    Combine signals from all three indicators with weighted voting.
+        Combine signals from all three indicators with weighted voting.
 
-    Each indicator votes: +1 (buy), -1 (sell), or 0 (neutral).
+        Each indicator votes: +1 (buy), -1 (sell), or 0 (neutral).
 
-    SMA has 2x weight due to trend-following reliability.
+        SMA has 2x weight due to trend-following reliability.
 
-    Args:
-    prices: Price series
-    index: Current index position
+        Args:
+        prices: Price series
+        index: Current index position
 
-    Returns:
-    1 for buy, -1 for sell, 0 for hold
+        Returns:
+        1 for buy, -1 for sell, 0 for hold
         """
         sma_signal = self.get_sma_signal(prices, index)
         rsi_signal = self.get_rsi_signal(prices, index)
@@ -242,10 +242,10 @@ Main trading algorithm class that implements technical indicators
 
     def get_all_indicators(self, prices: pd.Series, index: int) -> Dict:
         """
-    Calculate all indicator values at current index.
+        Calculate all indicator values at current index.
 
-    Returns:
-    Dictionary with all indicator values
+        Returns:
+        Dictionary with all indicator values
         """
         indicators = {}
 
