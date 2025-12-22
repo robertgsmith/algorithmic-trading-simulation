@@ -107,30 +107,35 @@ Main trading algorithm class that implements technical indicators
         current_long = sma_long_series.iloc[-1]
         current_price = prices.iloc[index]
 
-        index_is_greater_than_zero = index >= 1
-        if index_is_greater_than_zero:
+        has_previous_data = index >= 1
+        if has_previous_data:
             prev_short = sma_short_series.iloc[-2]
             prev_long = sma_long_series.iloc[-2]
 
             # Calculate trend strength
             trend_strength = abs(current_short - current_long) / current_long
 
-            # Golden cross with strong uptrend
-            if prev_short <= prev_long and current_short > current_long:
-                if trend_strength > 0.01:  # At least 1% separation
-                    trading_signal = 1
-            # Death cross with strong downtrend
-            elif prev_short >= prev_long and current_short < current_long:
-                if trend_strength > 0.01:
-                    trading_signal = -1
+            is_golden_cross = prev_short <= prev_long and current_short > current_long
+            is_death_cross = prev_short >= prev_long and current_short < current_long
+            is_strong_trend = trend_strength > 0.01
+            
+            price_above_sma = current_price > current_short * 1.02
+            price_below_sma = current_price < current_short * 0.98
+            is_uptrend = current_short > current_long
+            is_downtrend = current_short < current_long
 
-            # Additional signal: price significantly above/below both SMAs
-
-            elif current_price > current_short * 1.02 and current_short > current_long:
+            if is_golden_cross and is_strong_trend:
                 trading_signal = 1
-            elif current_price < current_short * 0.98 and current_short < current_long:
+            elif is_death_cross and is_strong_trend:
+                trading_signal = -1
+        
+            # Additional signal: price significantly above/below both SMAs
+            elif price_above_sma and is_uptrend:
+                trading_signal = 1
+            elif price_below_sma and is_downtrend:
                 trading_signal = -1
 
+        # Ensure we have enough data before returning a signal
         if index < self.sma_long:
             trading_signal = 0
 
@@ -157,8 +162,10 @@ Main trading algorithm class that implements technical indicators
 
     def get_macd_signal(self, prices: pd.Series, index: int) -> int:
 
+        trading_signal = 0
+        
         if index < self.macd_slow:
-            return 0
+            trading_signal = 0
 
         macd_line, signal_line = self.calculate_macd(prices[:index+1])
 
@@ -166,31 +173,38 @@ Main trading algorithm class that implements technical indicators
         current_signal = signal_line.iloc[-1]
         histogram = current_macd - current_signal
 
-        if index >= 1:
+        has_previous_data = index >= 1
+        if has_previous_data:
             prev_macd = macd_line.iloc[-2]
             prev_signal = signal_line.iloc[-2]
             prev_histogram = prev_macd - prev_signal
 
-            # MACD crosses above signal with positive histogram 
-            if prev_macd <= prev_signal and current_macd > current_signal:
-                if histogram > 0:  # Confirm with positive histogram
-                    return 1
-            # MACD crosses below signal with negative histogram
-            elif prev_macd >= prev_signal and current_macd < current_signal:
-                if histogram < 0:  # Confirm with negative histogram
-                    return -1
+            is_bullish_crossover = prev_macd <= prev_signal and current_macd > current_signal
+            is_bearish_crossover = prev_macd >= prev_signal and current_macd < current_signal
+            is_positive_hist = histogram > 0
+            is_negative_hist = histogram < 0
+
+            if is_bullish_crossover and is_positive_hist:
+                trading_signal = 1
+            elif is_bearish_crossover and is_negative_hist:
+                trading_signal = -1
 
             # Additional signal: histogram divergence
-            if index >= 2:
+            has_multiple_previous_data = index >= 2
+            if has_multiple_previous_data:
                 prev_prev_histogram = macd_line.iloc[-3] - signal_line.iloc[-3]
-                # Increasing histogram in uptrend
-                if histogram > prev_histogram > prev_prev_histogram and histogram > 0.05:
-                    return 1
-                # Decreasing histogram in downtrend
-                elif histogram < prev_histogram < prev_prev_histogram and histogram < -0.05:
-                    return -1
+                increasing_histogram = histogram > prev_histogram > prev_prev_histogram
+                is_strong_uptrend = histogram > 0.05
 
-        return 0
+                decreasing_histogram = histogram < prev_histogram < prev_prev_histogram
+                is_strong_downtrend = histogram < -0.05
+
+                if increasing_histogram and is_strong_uptrend:
+                    trading_signal = 1
+                elif decreasing_histogram and is_strong_downtrend:
+                    trading_signal = -1
+
+            return trading_signal
 
     def generate_combined_signal(self, prices: pd.Series, index: int) -> int:
         """
@@ -210,6 +224,7 @@ Main trading algorithm class that implements technical indicators
         sma_signal = self.get_sma_signal(prices, index)
         rsi_signal = self.get_rsi_signal(prices, index)
         macd_signal = self.get_macd_signal(prices, index)
+        trading_signal = 0
 
         # Weighted voting: SMA gets 2x weight
         combined_score = (sma_signal * 2) + rsi_signal + macd_signal
@@ -221,24 +236,24 @@ Main trading algorithm class that implements technical indicators
 
             # Strong buy: positive momentum and bullish signals
             if combined_score >= 2 and current_momentum > 0:
-                return 1
+                trading_signal = 1
             # Strong sell: negative momentum and bearish signals
             elif combined_score <= -2 and current_momentum < 0:
-                return -1
+                trading_signal = -1
             # Medium buy: at least 2 bullish indicators
             elif combined_score >= 1:
-                return 1
+                trading_signal = 1
             # Medium sell: at least 2 bearish indicators
             elif combined_score <= -1:
-                return -1
+                trading_signal = -1
         else:
             # Without momentum confirmation
             if combined_score >= 2:
-                return 1
+                trading_signal = 1
             elif combined_score <= -2:
-                return -1
+                trading_signal = -1
 
-        return 0
+        return trading_signal
 
     def get_all_indicators(self, prices: pd.Series, index: int) -> Dict:
         """
