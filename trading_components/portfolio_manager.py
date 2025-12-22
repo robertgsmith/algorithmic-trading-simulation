@@ -53,6 +53,7 @@ class PortfolioManager:
             trade_message = self._execute_sell(price, timestamp)
         else:
             trade_message = "Hold"
+
         return trade_message
 
     def _execute_buy(self, price: float, timestamp: str) -> str:
@@ -194,6 +195,7 @@ class PortfolioManager:
             trade_returns = (profit_loss / self.initial_capital) * 100
         else:
             trade_returns = 0.0
+
         return trade_returns
 
     def calculate_sharpe_ratio(self, risk_free_rate: float = 0.02) -> float:

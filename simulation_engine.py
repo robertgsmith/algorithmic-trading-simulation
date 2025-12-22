@@ -1,9 +1,9 @@
 import time
 from typing import Optional
-from data_loader import DataLoader
-from trading_algorithm import TradingAlgorithm
-from portfolio_manager import PortfolioManager
-from visualizer import TradingVisualizer
+from trading_components.data_loader import DataLoader
+from trading_components.trading_algorithm import TradingAlgorithm
+from trading_components.portfolio_manager import PortfolioManager
+from trading_components.visualizer import TradingVisualizer
 
 class TradingSimulation:
 
@@ -45,8 +45,6 @@ class TradingSimulation:
         print(f"  Mean Price : ${summary['mean_price']:.2f}")
         print(f"  Std Dev : ${summary['std_price']:.2f}\n")
 
-
-
     def run_simulation(self, real_time: bool = False):
         """
         Run the trading simulation.
@@ -71,19 +69,19 @@ class TradingSimulation:
         max_iter = min(max_iter, len(prices))
 
         # Run simulation loop
-        for iter in range(max_iter):
+        for iteration_index in range(max_iter):
             if not self.is_running:
                 break
 
-            self.current_index = iter
-            current_date = dates.iloc[iter]
-            current_price = prices.iloc[iter]
+            self.current_index = iteration_index
+            current_date = dates.iloc[iteration_index]
+            current_price = prices.iloc[iteration_index]
 
             # Generate trading signal
-            signal = self.algorithm.generate_combined_signal(prices, iter)
+            signal = self.algorithm.generate_combined_signal(prices, iteration_index)
 
             # Get all indicator values
-            indicators = self.algorithm.get_all_indicators(prices, iter)
+            indicators = self.algorithm.get_all_indicators(prices, iteration_index)
 
             # Execute trade if signal is generated
             trade_action = self.portfolio.execute_trade(
@@ -105,7 +103,7 @@ class TradingSimulation:
                 print(f"  Portfolio Value : ${current_portfolio_value:,.2f}\n")
 
             # Render frame periodically
-            should_render_frame = iter % 10 == 0 or iter == max_iter - 1
+            should_render_frame = iteration_index % 10 == 0 or iteration_index == max_iter - 1
             if should_render_frame:
                 self.visualizer.render_frame()
                 if real_time:
@@ -120,7 +118,7 @@ class TradingSimulation:
 
     def _print_final_summary(self):
 
-        # Print final performance summary.
+        # Print final performance summary
         print("\n" + "="*60)
         print("SIMULATION COMPLETE ")
         print("="*60)

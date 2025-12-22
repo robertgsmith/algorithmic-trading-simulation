@@ -1,13 +1,12 @@
 import matplotlib
 matplotlib.use('Agg')
-import matplotlib.pyplot as plt
 from simulation_engine import TradingSimulation
 
 def main():
     """ The main function which runs the trading simulation."""
 
     # Configuration
-    DATA_FILE = "silver_prices.csv"  # Path to silver price data
+    DATA_FILE = "data/input/silver_prices.csv"  # Path to silver price data
     INITIAL_CAPITAL = 100000.0       # Starting capital in USD
     UPDATE_INTERVAL = 0.05           # Seconds between updates
     MAX_ITERATIONS = None            # None to process all data natively
@@ -34,7 +33,7 @@ def main():
         simulation.run_simulation(real_time=False)
 
         # Save results
-        output_file = "trading_simulation_results.png"
+        output_file = "data/output/trading_simulation_results.png"
         simulation.save_results(output_file)
 
         print(f"\nResults saved to: {output_file}")

@@ -46,25 +46,27 @@ silver_trading_bot/
 │
 ├── main.py                    # Main entry point
 ├── simulation_engine.py       # Simulation orchestrator
-├── trading_algorithm.py       # Technical indicators & signals
-├── portfolio_manager.py       # Position & performance tracking
-├── data_loader.py            # CSV data handling
-├── visualizer.py             # Plotting & visualization
-├── silver_prices.csv         # Historical price data
-├── requirements.txt          # Python dependencies
-└── README.md                 # This file
+├── data/                      # Data directory
+│   ├── input/                 # Input data
+│   │   └── silver_prices.csv  # Historical price data
+│   └── output/                # Output data (visualization)
+├── trading_components/        # Trading components used by simulation_engine.py
+│   ├── trading_algorithm.py   # Technical indicators & signals
+│   ├── portfolio_manager.py   # Position & performance tracking
+│   ├── data_loader.py         # CSV data handling
+│   └── visualizer.py          # Plotting & visualization
+└── README.md                  # This file
 ```
 
 
-### Configuration (配置)
+### Configuration
 Edit the following parameters in `main.py`:
 
-
 ```python
-DATA_FILE = "silver_prices.csv"      # Data file path
-INITIAL_CAPITAL = 100000.0           # Starting capital
-UPDATE_INTERVAL = 0.05               # Update delay in seconds
-MAX_ITERATIONS = None                # None = all data (
+DATA_FILE = "data/input/silver_prices.csv"  # Data file path
+INITIAL_CAPITAL = 100000.0  # Starting capital
+UPDATE_INTERVAL = 0.05  # Update delay in seconds
+MAX_ITERATIONS = None  # None = all data (
 ```
 
 ### Real-time vs Fast Mode
@@ -107,7 +109,7 @@ The simulation calculates:
 3. **Win Rate** - Percentage of profitable trades
 4. **Total Profit** - Sum of all trade profits
 
-## Output (输出)
+## Output
 
 The simulation generates:
 
@@ -124,7 +126,7 @@ The simulation generates:
 
 
 
-### Object-Oriented Design (面向对象设计)
+### Object-Oriented Design
 - `TradingAlgorithm`: Encapsulates indicator calculations
 - `PortfolioManager`: Manages positions and performance
 - `DataLoader`: Handles data preprocessing

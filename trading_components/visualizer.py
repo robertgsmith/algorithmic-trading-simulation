@@ -1,11 +1,7 @@
 """ This module handles all visualization aspects of the trading simulation. """
 
 import matplotlib.pyplot as plt
-import matplotlib.animation as animation
-from matplotlib.patches import Rectangle
-import pandas as pd
-from typing import List, Dict, Optional
-import numpy as np
+from typing import List, Dict
 
 class TradingVisualizer:
     """Real-time visualization of trading algorithm."""
@@ -97,7 +93,7 @@ class TradingVisualizer:
         self.macd_values.append(indicators.get('macd'))
         self.macd_signal_values.append(indicators.get('macd_signal'))
 
-        # Record trade markers 
+        # Record trade markers
         if signal == 1:  # Buy
             self.buy_dates.append(date)
             self.buy_prices.append(price)
