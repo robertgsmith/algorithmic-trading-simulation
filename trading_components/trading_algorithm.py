@@ -166,6 +166,7 @@ Main trading algorithm class that implements technical indicators
         
         if index < self.macd_slow:
             trading_signal = 0
+            return trading_signal
 
         macd_line, signal_line = self.calculate_macd(prices[:index+1])
 
@@ -204,7 +205,7 @@ Main trading algorithm class that implements technical indicators
                 elif decreasing_histogram and is_strong_downtrend:
                     trading_signal = -1
 
-            return trading_signal
+        return trading_signal
 
     def generate_combined_signal(self, prices: pd.Series, index: int) -> int:
         """
